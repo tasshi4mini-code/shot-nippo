@@ -155,7 +155,9 @@ label.sup input::placeholder{color:#e57373;font-weight:normal}
 body.is-apron .eqnow{background:#e65100}
 .card h2{border-left-color:#1565c0} body.is-apron .card h2{border-left-color:#e65100}
 .eqtag{font-size:12px;font-weight:bold;padding:1px 8px;border-radius:999px;color:#fff;background:var(--ec)}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:end}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:12px;align-items:end}
+@media (max-width:1000px){ .hgrid{grid-template-columns:1fr 1fr} .hgrid .sup{grid-column:1/-1} }
+.balls.haisa{border-color:#8d6e63;background:#fbf8f6}
 .balls{border:2px solid #9aa4b3;border-radius:12px;padding:8px 12px;background:#fafbfc}
 .balls .bl{display:flex;align-items:center;gap:10px;margin-top:4px}
 .balls .bl b{font-size:34px;min-width:42px;text-align:right}
@@ -210,7 +212,7 @@ td.warn{background:var(--warn)}
 .keys .op{background:#eef1f6}
 .keys .ok{background:var(--pri);color:#fff;border-color:var(--pri);font-size:18px}
 .ev{grid-template-columns:120px 120px 160px 1fr 1fr auto!important}
-body.view #btnClearRow,body.view #btnAddEv,body.view #btnNow,body.view #btnSeki,body.view [data-del],body.view #ballMinus,body.view #ballPlus,body.view .lprev{display:none}
+body.view #btnClearRow,body.view #btnAddEv,body.view #btnNow,body.view #btnSeki,body.view [data-del],body.view #ballMinus,body.view #ballPlus,body.view #haisaMinus,body.view #haisaPlus,body.view .lprev{display:none}
 @media (max-width:900px){
   .eqbar{padding:6px 8px}
   .eqb{min-height:52px;font-size:18px}
@@ -294,6 +296,10 @@ select.ampsel.ask{outline:3px solid #f9a825}
       <div class="balls">
         <div class="small">ショット玉投入回数 <span class="id">Jumlah pengisian bola</span></div>
         <div class="bl"><button id="ballMinus" aria-label="1回へらす">－</button><b id="ballN">0</b><span>回</span><span class="tally" id="ballT">－</span><button id="ballPlus" class="pri" aria-label="1回ふやす">＋</button></div>
+      </div>
+      <div class="balls haisa">
+        <div class="small">ショット廃砂を捨てた回数 <span class="id">Jumlah buang pasir bekas shot</span></div>
+        <div class="bl"><button id="haisaMinus" aria-label="1回へらす">－</button><b id="haisaN">0</b><span>回</span><span class="tally" id="haisaT">－</span><button id="haisaPlus" class="pri" aria-label="1回ふやす">＋</button></div>
       </div>
     </div>
     <div class="notice" style="margin-top:12px">
@@ -491,7 +497,7 @@ function todayStr(){ const d=new Date(); if(d.getHours()<DAY_START) d.setDate(d.
 function defaultEquip(){ const e=(LS.get(APP+":last",{}).equip||""); return EQUIPS.includes(e)?e:EQUIP0; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function blankRow(){ return {hin:"",name:"",ok:false,kubun:"",km:false,lot:"",pal:"",st:"",t1:"",t2:"",t3:"",amp:"",ampR:"",worker:"",u:0}; }
-function blankState(date,equip){ return {date,equip,confirmBy:"",balls:0,hu:0,rows:Array.from({length:MINR},blankRow),events:[]}; }
+function blankState(date,equip){ return {date,equip,confirmBy:"",balls:0,haisa:0,hu:0,rows:Array.from({length:MINR},blankRow),events:[]}; }
 function key(){ return APP+":day:"+state.date+"|"+state.equip; }
 function save(){ state.updated=new Date().toISOString(); LS.set(key(),state); LS.set(APP+":last",{date:state.date,equip:state.equip}); }
 function normRow(x){ const r=Object.assign(blankRow(),x||{}); ["jOut","kubunOut","noteOut"].forEach(k=>delete r[k]); return r; }
@@ -593,7 +599,7 @@ function renderSpec(){ const S=SPEC[state.equip];
   $("specBox").innerHTML=`<div class="spt"><b>${esc(state.equip)} 条件規格</b> <span class="id">Kondisi standar</span></div>
    <div class="spg">${KUBUN.map(k=>`<div><span class="small">${k[1]}</span><b>${S.time[k[0]]?rng(S.time[k[0]])+" 分":"－"}</b></div>`).join("")}
    <div><span class="small">電流 Arus</span><b>${rng(S.amp)} A</b></div><div><span class="small">再ショット（${esc(S.reNote)}）</span><b>${rng(S.re)} 分</b></div><div><span class="small">ショット玉サイズ</span><b>1.7 mm</b></div></div>`; }
-function renderBalls(){ $("ballN").textContent=state.balls; $("ballT").textContent=talley(state.balls)||"－"; }
+function renderBalls(){ $("ballN").textContent=state.balls; $("ballT").textContent=talley(state.balls)||"－"; $("haisaN").textContent=state.haisa||0; $("haisaT").textContent=talley(state.haisa||0)||"－"; }
 function renderMasterStat(){ const n=MIDX.length, at=MASTER.at?new Date(MASTER.at):null;
   $("masterStat").textContent=n?`品番マスター ${n}件（造型日報のマスター${at?` ・ ${at.getMonth()+1}/${at.getDate()} ${at.getHours()}:${String(at.getMinutes()).padStart(2,"0")} 読込`:""}）`:"品番マスター未読込（設定の「造型日報のURL」を確認）"; }
 // v8：ドラムショットで使ってはいけない品番（ダコンが増えているため）。config.js の drumBan で変えられる
@@ -713,6 +719,9 @@ $("btnClearRow").onclick=async()=>{ if(VIEW) return; if(!rowHas(state.rows[sel])
 $("confirmBy").addEventListener("input",e=>{ if(VIEW) return; state.confirmBy=e.target.value; touchHeader(); });
 $("ballPlus").onclick=async()=>{ if(VIEW) return; const r=state.rows[sel]; if(ampHigh(r)&&!await askConfirm(`No.${sel+1} の電流 ${r.amp}A は上限を超えています。\nショット玉を追加しないでください。それでも回数をふやしますか？`,"ふやす","やめる")) return; state.balls++; touchHeader(); renderBalls(); };
 $("ballMinus").onclick=()=>{ if(VIEW||state.balls<=0) return; state.balls--; touchHeader(); renderBalls(); };
+// ショット廃砂を捨てた回数（玉投入回数と同じ形）
+$("haisaPlus").onclick=()=>{ if(VIEW) return; state.haisa=(+state.haisa||0)+1; touchHeader(); renderBalls(); toast("ショット廃砂を捨てた回数 "+state.haisa+" 回"); };
+$("haisaMinus").onclick=()=>{ if(VIEW||!(state.haisa>0)) return; state.haisa--; touchHeader(); renderBalls(); };
 // 品番（マスターから候補）
 let sugg={list:[],act:0};
 const hinInp=document.querySelector('#entryCard input[data-k="hin"]'), suggBox=document.querySelector("#entryCard .sugg");
@@ -790,11 +799,11 @@ function fmtTime(u){ if(!u) return ""; const x=new Date(u); return `${x.getMonth
 let listYM=null;
 function localDays(){
   return LS.keys().filter(k=>k.startsWith(APP+":day:")).map(k=>{ const [date,equip]=k.slice(APP.length+5).split("|"); const st=normalize(LS.get(k,{date,equip}));
-    return {date,equip,filled:st.rows.filter(rowHas).length,ng:st.rows.filter(r=>rowHas(r)&&rowNg(r)).length,balls:st.balls||0,events:st.events.filter(e=>!e.del).length,u:Date.parse(st.updated||"")||0}; });
+    return {date,equip,filled:st.rows.filter(rowHas).length,ng:st.rows.filter(r=>rowHas(r)&&rowNg(r)).length,balls:st.balls||0,haisa:st.haisa||0,events:st.events.filter(e=>!e.del).length,u:Date.parse(st.updated||"")||0}; });
 }
 function dayItem(it){
   const today=it.date===todayStr(), cur=it.date===state.date&&it.equip===state.equip;
-  const badges=[`<span class="badge ${it.filled?"b-ok":"b-g"}">ショット ${it.filled}件</span>`, it.ng?`<span class="badge b-ng">規格外 ${it.ng}</span>`:"", it.balls?`<span class="badge b-g">玉投入 ${it.balls}回</span>`:"", it.events?`<span class="badge b-g">異常/変化点 ${it.events}</span>`:""].join("");
+  const badges=[`<span class="badge ${it.filled?"b-ok":"b-g"}">ショット ${it.filled}件</span>`, it.ng?`<span class="badge b-ng">規格外 ${it.ng}</span>`:"", it.balls?`<span class="badge b-g">玉投入 ${it.balls}回</span>`:"", it.haisa?`<span class="badge b-g">廃砂 ${it.haisa}回</span>`:"", it.events?`<span class="badge b-g">異常/変化点 ${it.events}</span>`:""].join("");
   return `<div class="list-item open" data-d="${esc(it.date)}" data-q="${esc(it.equip)}" style="${cur?"background:#e3eeff;":""}">
     <div><b style="font-size:17px">${fmtDay(it.date)}</b> <span class="eqtag ${EQC[it.equip]||""}">${esc(it.equip)}</span>${today?' <span class="badge b-w">今日</span>':""}<br>${badges}</div>
     <div class="small" style="text-align:right">${it.u?"更新 "+fmtTime(it.u):""}<br><span style="color:var(--pri);font-weight:bold">開く ›</span></div></div>`;
@@ -904,11 +913,11 @@ function workbook(sheets){
 
 
 // ---- Excel ----
-const DATA_HEAD=["日付","設備","No","品番","品名","区分","ロット","パレットNo","開始時刻","初(分)","再(分)","再々(分)","電流(A)","補充後(A)","作業者","時間規格(分)","電流規格(A)","判定","備考","ショット玉投入回数","記録確認"];
+const DATA_HEAD=["日付","設備","No","品番","品名","区分","ロット","パレットNo","開始時刻","初(分)","再(分)","再々(分)","電流(A)","補充後(A)","作業者","時間規格(分)","電流規格(A)","判定","備考","ショット玉投入回数","ショット廃砂を捨てた回数","記録確認"];
 function jTxt(r){ return rowNg(r)?"×":(rowWarn(r)?"△":"○"); }
 function dataRows(){ const out=[DATA_HEAD], S=SPEC[state.equip];
   state.rows.forEach((r,i)=>{ if(!rowHas(r)) return; const k=kubunOf(r), ts=timeSpec(r);
-    out.push([state.date,state.equip,i+1,r.hin,r.name,k?KL[k]:"",r.lot,r.pal,r.st,r.t1,r.t2,r.t3,r.amp,r.ampR,r.worker,ts?rng(ts):"",rng(S.amp),jTxt(r),noteFull(r),state.balls||"",state.confirmBy]); });
+    out.push([state.date,state.equip,i+1,r.hin,r.name,k?KL[k]:"",r.lot,r.pal,r.st,r.t1,r.t2,r.t3,r.amp,r.ampR,r.worker,ts?rng(ts):"",rng(S.amp),jTxt(r),noteFull(r),state.balls||"",state.haisa||"",state.confirmBy]); });
   return out; }
 function eventRows(){ const out=[["日付","設備","No","発生時刻","復旧時刻","担当","異常/変化点内容","処置内容"]];
   liveEvents().forEach((e,i)=>out.push([state.date,state.equip,i+1,e.start,e.end,e.person,e.content,e.action])); return out; }
@@ -926,7 +935,8 @@ function buildNippoSheet(){
     S.set(0,y,i+1,B); S.set(1,y,r.hin+(drumBanned(r)?"（ドラム使用禁止）":""),drumBanned(r)?NG:BL); S.set(2,y,r.name,B); S.set(3,y,(k?KL[k]:"")+(P2?P2.text(r):"")+mixText(r),B); S.set(4,y,r.lot,B); S.set(5,y,r.pal,B); S.set(6,y,r.st,B);
     S.set(7,y,r.t1,J(jT1(r))); S.set(8,y,r.t2,J(jRe(r,"t2"))); S.set(9,y,r.t3,J(jRe(r,"t3"))); S.set(10,y,r.amp,J(jAmp(r))); S.set(11,y,r.ampR,J(r.ampR?jAmpR(r):"")); S.set(12,y,r.worker,B); y++; });
   y++;
-  S.merge(0,y,3,y,"ショット玉投入回数",H); S.merge(4,y,5,y,state.balls||0,B); S.merge(6,y,8,y,talley(state.balls)||"",B); y+=2;
+  S.merge(0,y,3,y,"ショット玉投入回数",H); S.merge(4,y,5,y,state.balls||0,B); S.merge(6,y,8,y,talley(state.balls)||"",B); y++;
+  S.merge(0,y,3,y,"ショット廃砂を捨てた回数",H); S.merge(4,y,5,y,state.haisa||0,B); S.merge(6,y,8,y,talley(state.haisa||0)||"",B); y+=2;
   S.merge(0,y,L,y,"異常/変化点履歴",st({font:1,fill:"head",border:1})); y++;
   S.set(0,y,"発生",H); S.set(1,y,"復旧",H); S.set(2,y,"担当",H); S.merge(3,y,7,y,"異常/変化点内容",H); S.merge(8,y,L,y,"処置内容",H); y++;
   const Wr=st({border:1,wrap:true}); const LE=liveEvents(); (LE.length?LE:[{start:"",end:"",person:"",content:"",action:""}]).forEach(e=>{
@@ -998,7 +1008,7 @@ const Sync=(function(){
   const on=()=>!!cfg.syncUrl, persist=()=>LS.set(APP+":queue",q);
   function build(type,ref){
     const d=state.date, e=state.equip; let u, raw;
-    if(type==="header"){ u=state.hu||Date.now(); raw={confirmBy:state.confirmBy,balls:state.balls}; }
+    if(type==="header"){ u=state.hu||Date.now(); raw={confirmBy:state.confirmBy,balls:state.balls,haisa:state.haisa||0}; }
     else if(type==="row"){ const r=state.rows[ref]; u=r.u||Date.now(); const k=kubunOf(r); raw=Object.assign({},r,{kubunOut:k?KL[k]:"",jOut:rowHas(r)?jTxt(r):"",noteOut:noteFull(r)}); }
     else { const ev=state.events.find(x=>x.id===ref); u=ev.u; raw=Object.assign({},ev); }
     return {k:`${type}|${d}|${e}|${ref}`,op:{type,date:d,equip:e,ref:String(ref),u,raw}}; }
@@ -1016,7 +1026,7 @@ const Sync=(function(){
     if(state.date!==d||state.equip!==e) return;
     let changed=false, selChanged=false, evChanged=false;
     (j.items||[]).forEach(it=>{ const k=`${it.type}|${d}|${e}|${it.ref}`; if(pending(k)) return; const raw=it.raw||{};
-      if(it.type==="header"){ if((it.u||0)>(state.hu||0)){ state.confirmBy=String(raw.confirmBy??""); state.balls=+raw.balls||0; state.hu=it.u; changed=true; if(document.activeElement!==$("confirmBy")) $("confirmBy").value=state.confirmBy; renderBalls(); } }
+      if(it.type==="header"){ if((it.u||0)>(state.hu||0)){ state.confirmBy=String(raw.confirmBy??""); state.balls=+raw.balls||0; state.haisa=+raw.haisa||0; state.hu=it.u; changed=true; if(document.activeElement!==$("confirmBy")) $("confirmBy").value=state.confirmBy; renderBalls(); } }
       else if(it.type==="row"){ const i=+it.ref; if(!(i>=0&&i<1000)) return; while(state.rows.length<=i) state.rows.push(blankRow());
         if((it.u||0)>(state.rows[i].u||0)){ state.rows[i]=normRow(Object.assign({},raw,{u:it.u})); changed=true; if(i===sel) selChanged=true; } }
       else if(it.type==="event"){ const le=state.events.find(x=>x.id===it.ref); const ev=Object.assign({id:it.ref,start:"",end:"",person:"",content:"",action:""},raw,{u:it.u});
