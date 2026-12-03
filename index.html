@@ -147,6 +147,12 @@ label.sup input::placeholder{color:#e57373;font-weight:normal}
 .eq-drum{--ec:#1565c0;--eb:#e3efff}.eq-apron{--ec:#e65100;--eb:#fff0e3}
 .eqbar{position:sticky;top:var(--hdrH,0px);z-index:19;background:#37474f;padding:8px 16px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .eqtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1400px;margin:0 auto}
+/* エプロンショットの右に「廃却記録」ボタン */
+.eqbar{display:flex;gap:10px;align-items:stretch}.eqbar .eqtabs{flex:1 1 auto;margin:0;max-width:none}
+.haijump{flex:0 0 auto;min-width:150px;border-radius:12px;border:3px solid #ef9a9a;background:#fff;color:#c62828;font-weight:bold;font-size:18px;padding:4px 14px;line-height:1.2;cursor:pointer}
+.haijump small{display:block;font-size:12px;font-weight:normal;color:#5d4037}
+.haijump.has{background:#c62828;color:#fff;border-color:#fff}.haijump.has small{color:#ffebee}
+@media (max-width:700px){ .eqbar{flex-wrap:wrap} .eqbar .eqtabs{flex:1 1 100%} .haijump{flex:1 1 100%;min-height:40px;font-size:16px;padding:4px 10px} .haijump small{display:inline;margin-left:8px} }
 .eqb{min-height:60px;font-size:21px;font-weight:bold;border:3px solid var(--ec);background:#fff;color:var(--ec);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .eqb small{font-size:13px;font-weight:normal;color:#5d6778}
 .eqb.on{background:var(--ec);color:#fff;box-shadow:0 0 0 3px #fff inset}
@@ -158,6 +164,20 @@ body.is-apron .eqnow{background:#e65100}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:12px;align-items:end}
 @media (max-width:1000px){ .hgrid{grid-template-columns:1fr 1fr} .hgrid .sup{grid-column:1/-1} }
 .balls.haisa{border-color:#8d6e63;background:#fbf8f6}
+/* 廃却記録 */
+#haiCard h2{border-left-color:#c62828}
+.hai{display:grid;grid-template-columns:110px minmax(140px,1.2fr) minmax(120px,1fr) 190px;gap:10px;align-items:end;border:2px solid #ef9a9a;background:#fff8f8;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.hai .wide{grid-column:1/-1}
+.hai input{width:100%}
+.hai .cnt{display:flex;align-items:center;gap:6px}.hai .cnt button{min-width:46px;min-height:46px;font-size:22px;font-weight:bold;padding:0}.hai .cnt input{width:70px;text-align:center;font-size:22px;font-weight:bold}
+.hai .whys{display:flex;gap:6px;flex-wrap:wrap}.hai .whys button{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid #c62828;background:#fff;color:#c62828;font-weight:bold;font-size:15px}
+.hai .whys button.on{background:#c62828;color:#fff}
+.hai .hfoot{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.hai .hfoot label{flex:1 1 200px}
+.hai .warn{color:#b00020;font-size:13px;font-weight:bold}
+.haisum{font-size:15px;font-weight:bold;color:#b71c1c;margin:4px 0 8px}
+#btnAddHai{background:#c62828;color:#fff;border-color:#c62828;font-weight:bold}#btnAddHai .id{color:#ffcdd2}
+@media (max-width:700px){ .hai{grid-template-columns:1fr 1fr} }
+body.view #btnAddHai,body.view .hai .cnt button,body.view [data-hdel]{display:none}
 .balls{border:2px solid #9aa4b3;border-radius:12px;padding:8px 12px;background:#fafbfc}
 .balls .bl{display:flex;align-items:center;gap:10px;margin-top:4px}
 .balls .bl b{font-size:34px;min-width:42px;text-align:right}
@@ -286,6 +306,7 @@ select.ampsel.ask{outline:3px solid #f9a825}
 </header>
 <div class="eqbar" id="eqBar">
   <div class="eqtabs" id="eqTabs"></div>
+  <button class="haijump no-print" id="btnHaiJump" type="button">🗑 廃却記録<small id="haiJumpN">記録なし</small></button>
 </div>
 
 <main>
@@ -374,6 +395,15 @@ select.ampsel.ask{outline:3px solid #f9a825}
     <h2>異常/変化点履歴 <span class="id">Abnormalitas / titik perubahan</span></h2>
     <div id="events"></div>
     <div class="evbtns no-print"><button id="btnAddEv">＋ 異常/変化点を追加</button><button id="btnKosho">⚙ 機械故障 <span class="id">Kerusakan mesin</span></button></div>
+  </section>
+
+  <section class="card" id="haiCard">
+    <h2>🗑 廃却記録 <span class="id">Catatan produk dibuang</span></h2>
+    <div class="small" style="margin-bottom:8px">ショット中に不良品を廃却したときに、品番・ロット・個数・理由を記録します。品番とロットは、いま選んでいるショットの行から入ります（直せます）。</div>
+    <div class="haisum" id="haiSum"></div>
+    <div id="haiList"></div>
+    <datalist id="haiHins"></datalist><datalist id="haiLots"></datalist>
+    <div class="evbtns no-print"><button id="btnAddHai">＋ 廃却を記録 <span class="id">Tambah</span></button></div>
   </section>
 
   <p class="small no-print" style="text-align:center">入力内容は自動で保存・共有されます。「Excel保存」でパソコンに日報ファイルを保存できます。</p>
@@ -497,16 +527,18 @@ function todayStr(){ const d=new Date(); if(d.getHours()<DAY_START) d.setDate(d.
 function defaultEquip(){ const e=(LS.get(APP+":last",{}).equip||""); return EQUIPS.includes(e)?e:EQUIP0; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function blankRow(){ return {hin:"",name:"",ok:false,kubun:"",km:false,lot:"",pal:"",st:"",t1:"",t2:"",t3:"",amp:"",ampR:"",worker:"",u:0}; }
-function blankState(date,equip){ return {date,equip,confirmBy:"",balls:0,haisa:0,hu:0,rows:Array.from({length:MINR},blankRow),events:[]}; }
+function blankState(date,equip){ return {date,equip,confirmBy:"",balls:0,haisa:0,hai:[],hu:0,rows:Array.from({length:MINR},blankRow),events:[]}; }
 function key(){ return APP+":day:"+state.date+"|"+state.equip; }
 function save(){ state.updated=new Date().toISOString(); LS.set(key(),state); LS.set(APP+":last",{date:state.date,equip:state.equip}); }
 function normRow(x){ const r=Object.assign(blankRow(),x||{}); ["jOut","kubunOut","noteOut"].forEach(k=>delete r[k]); return r; }
 function normalize(s){ s=Object.assign(blankState(s.date,s.equip),s);
   s.rows=Array.from({length:Math.max(MINR,(s.rows||[]).length)},(_,i)=>normRow((s.rows||[])[i]));
   s.events=(s.events||[]).map(e=>Object.assign({id:uid(),u:1,start:"",end:"",person:"",content:"",action:""},e));
+  s.hai=(s.hai||[]).map(h=>Object.assign({id:uid(),u:1,t:"",hin:"",name:"",lot:"",n:"",why:"",memo:"",person:""},h));
   s.balls=+s.balls||0; ensureRows(s); return s; }
 function load(date,equip){ state=normalize(LS.get(APP+":day:"+date+"|"+equip,null)||blankState(date,equip)); }
 function liveEvents(){ return state.events.filter(e=>!e.del); }
+function liveHai(){ return (state.hai||[]).filter(h=>!h.del); }
 function ensureRows(s){ s=s||state; let ch=false; while(rowHas(s.rows[s.rows.length-1])){ for(let k=0;k<ADDR;k++) s.rows.push(blankRow()); ch=true; } return ch; }
 
 // ---- 品番マスター（造型日報のマスターを読む）----
@@ -676,7 +708,7 @@ function renderEvents(){
      <button data-del="${i}" style="align-self:end">削除</button>
    </div>`).join(""); }
 function renderWorkers(){ $("workerList").innerHTML=workerNames().map(w=>`<option value="${esc(w)}">`).join(""); }
-function renderAll(){ renderHeader(); renderChips(); renderEntry(); renderTable(); renderEvents(); renderWorkers(); if(typeof ZLink!=="undefined") ZLink.renderDays(); }
+function renderAll(){ renderHeader(); renderChips(); renderEntry(); renderTable(); renderEvents(); renderHai(); renderWorkers(); if(typeof ZLink!=="undefined") ZLink.renderDays(); }
 function refreshLight(){ renderChips(); renderTable(); renderEquip(); }
 function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 function askConfirm(msg,yes,no){ return new Promise(res=>{ const d=$("dlgConfirm"); $("cfMsg").textContent=msg; $("cfYes").textContent=yes||"OK"; $("cfNo").textContent=no||"キャンセル";
@@ -782,6 +814,50 @@ $("wSel").addEventListener("change",e=>{ if(VIEW) return; const r=state.rows[sel
   r.worker=v; if(v) LS.set(APP+":lastW",v);
   touchRow(sel); renderEntry(); refreshLight(); });
 // 異常/変化点
+// ---- 廃却記録（ショット中に不良品を廃却：品番・ロット・個数・理由）----
+const HAI_WHY=["割れ","入れ干し","島落ち","落下品","その他"];
+function touchHai(h){ if(VIEW) return; h.u=Date.now(); save(); Sync.queue("hai",h.id); }
+function haiName(hin){ const r=state.rows.find(x=>x.hin&&x.hin===hin&&x.name); if(r) return r.name; try{ const m=mFind(hin); return (m&&m.name)||""; }catch(e){ return ""; } }
+function renderHaiLists(){ const hins=[...new Set(state.rows.map(r=>r.hin).filter(Boolean))], lots=[...new Set(state.rows.map(r=>r.lot).filter(Boolean))];
+  $("haiHins").innerHTML=hins.map(h=>`<option value="${esc(h)}">`).join(""); $("haiLots").innerHTML=lots.map(l=>`<option value="${esc(l)}">`).join(""); }
+function renderHaiJump(){ const b=$("btnHaiJump"); if(!b) return; const L=liveHai(), tot=L.reduce((a,h)=>a+(num(h.n)||0),0); b.classList.toggle("has",L.length>0); $("haiJumpN").textContent=L.length?`${tot} 個（${L.length} 件）`:"記録なし"; }
+function renderHai(){ renderHaiLists(); renderHaiJump(); const L=liveHai(), tot=L.reduce((a,h)=>a+(num(h.n)||0),0);
+  $("haiSum").textContent=L.length?`廃却 合計 ${tot} 個（${L.length} 件）`:"";
+  if(!L.length){ $("haiList").innerHTML='<div class="small" style="margin-bottom:10px">記録なし</div>'; return; }
+  const ro=VIEW?"readonly":"";
+  $("haiList").innerHTML=state.hai.map((h,i)=>h.del?"":`
+   <div class="hai" data-h="${i}">
+     <label class="f">時刻 <span class="id">Waktu</span><input type="time" data-hk="t" value="${esc(h.t)}" ${ro}></label>
+     <label class="f">品番 <span class="id">No. produk</span><input data-hk="hin" list="haiHins" value="${esc(h.hin)}" autocapitalize="characters" autocomplete="off" ${ro}>${h.name?`<span class="small">${esc(h.name)}</span>`:""}</label>
+     <label class="f">ロット <span class="id">Lot</span><input data-hk="lot" list="haiLots" value="${esc(h.lot)}" autocapitalize="characters" autocomplete="off" placeholder="例 C26-12-1" ${ro}></label>
+     <div class="f"><span class="small">個数 <span class="id">Jumlah</span></span><div class="cnt"><button data-hc="-1">－</button><input data-hk="n" inputmode="numeric" value="${esc(h.n)}" ${ro}><span>個</span><button data-hc="1" class="pri">＋</button></div></div>
+     <div class="f wide"><span class="small">理由 <span class="id">Alasan</span></span><div class="whys">${HAI_WHY.map(w=>`<button data-hw="${w}" class="${h.why===w?"on":""}" ${VIEW?"disabled":""}>${w}</button>`).join("")}</div></div>
+     <div class="hfoot wide"><label class="f">メモ${h.why==="その他"?"（その他の内容を書いてください）":""} <span class="id">Catatan</span><input data-hk="memo" value="${esc(h.memo)}" lang="ja" ${ro}></label>
+       <label class="f" style="flex:0 1 180px">作業者 <span class="id">Operator</span><select data-hk="person" ${VIEW?"disabled":""}><option value="">－</option>${[...workerNames(),...(h.person&&!workerNames().includes(h.person)?[h.person]:[])].map(n=>`<option ${n===h.person?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
+       <button data-hdel="${i}">削除</button></div>
+     ${haiWarn(h)?`<div class="warn wide">⚠ ${haiWarn(h)}</div>`:""}
+   </div>`).join(""); }
+function haiWarn(h){ const m=[]; if(!String(h.hin||"").trim()) m.push("品番"); if(!String(h.lot||"").trim()) m.push("ロット"); if(!(num(h.n)>0)) m.push("個数"); if(!h.why) m.push("理由"); return m.length?m.join("・")+"が入っていません":(h.why==="その他"&&!String(h.memo||"").trim()?"「その他」のときはメモに内容を書いてください":""); }
+// エプロンショットの右のボタン：下の「廃却記録」へ移動（記録がなければ1件追加）
+$("btnHaiJump").onclick=()=>{ const c=$("haiCard"), off=(document.getElementById("eqBar").offsetHeight||0)+(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--hdrH"))||0)+8;
+  window.scrollTo({top:c.getBoundingClientRect().top+window.scrollY-off,behavior:"smooth"}); if(!VIEW&&!liveHai().length) setTimeout(()=>$("btnAddHai").click(),400); };
+$("btnAddHai").onclick=()=>{ if(VIEW) return; let r=state.rows[sel]; if(!r||!r.hin){ for(let i=state.rows.length-1;i>=0;i--) if(state.rows[i].hin){ r=state.rows[i]; break; } }
+  const h={id:uid(),t:nowHM(),hin:(r&&r.hin)||"",name:(r&&r.name)||"",lot:(r&&r.lot)||"",n:"",why:"",memo:"",person:(r&&r.worker)||lastWorker(state.rows.length),u:Date.now()};
+  state.hai.push(h); touchHai(h); renderHai(); const el=document.querySelector(`#haiList [data-h="${state.hai.length-1}"] [data-hk="n"]`); if(el){ el.scrollIntoView({block:"center"}); setTimeout(()=>el.focus(),100); }
+  toast("廃却の記録を追加しました。個数と理由を入れてください"); };
+$("haiList").addEventListener("input",e=>{ if(VIEW) return; const box=e.target.closest(".hai"), k=e.target.dataset.hk; if(!box||!k) return; const h=state.hai[+box.dataset.h];
+  let v=e.target.value; if(k==="hin"||k==="lot") v=v.toUpperCase(); if(k==="n") v=v.replace(/[^0-9０-９]/g,"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  if(v!==e.target.value&&k!=="hin"&&k!=="lot") e.target.value=v; h[k]=v; if(k==="hin") h.name=haiName(v); touchHai(h); haiBoxUpd(box,h); renderHaiJump(); const L=liveHai(); $("haiSum").textContent=`廃却 合計 ${L.reduce((a,x)=>a+(num(x.n)||0),0)} 個（${L.length} 件）`; });
+// 入力中は画面を作り直さない（作り直すと、そのあとのタップが効かなくなる）→ 注意の文と品名だけ書きかえる
+function haiBoxUpd(box,h){ let w=box.querySelector(".warn"); const t=haiWarn(h); if(t){ if(!w){ w=document.createElement("div"); w.className="warn wide"; box.appendChild(w); } w.textContent="⚠ "+t; } else if(w) w.remove();
+  const hl=box.querySelector('[data-hk="hin"]').parentNode; let sp=hl.querySelector(".small"); if(h.name){ if(!sp){ sp=document.createElement("span"); sp.className="small"; hl.appendChild(sp); } sp.textContent=h.name; } else if(sp) sp.remove(); }
+$("haiList").addEventListener("change",e=>{ if(VIEW) return; const box=e.target.closest(".hai"); if(!box) return; const h=state.hai[+box.dataset.h];
+  if(e.target.tagName==="SELECT"){ h.person=e.target.value; touchHai(h); } haiBoxUpd(box,h); });
+$("haiList").addEventListener("click",async e=>{ if(VIEW) return; const box=e.target.closest(".hai"); if(!box) return; const h=state.hai[+box.dataset.h];
+  const c=e.target.closest("[data-hc]"), w=e.target.closest("[data-hw]"), d=e.target.closest("[data-hdel]");
+  if(c){ e.preventDefault(); h.n=String(Math.max(0,(num(h.n)||0)+(+c.dataset.hc))||""); touchHai(h); renderHai(); return; }
+  if(w){ e.preventDefault(); h.why=h.why===w.dataset.hw?"":w.dataset.hw; touchHai(h); renderHai(); if(h.why==="その他"){ const m=document.querySelector(`#haiList [data-h="${box.dataset.h}"] [data-hk="memo"]`); if(m) m.focus(); } return; }
+  if(d&&await askConfirm("この廃却の記録を削除しますか？")){ h.del=true; touchHai(h); renderHai(); } });
 $("btnAddEv").onclick=()=>{ if(VIEW) return; const ev={id:uid(),start:nowHM(),end:"",person:lastWorker(state.rows.length),content:"",action:"",u:Date.now()}; state.events.push(ev); touchEvent(ev); renderEvents(); };
 $("events").addEventListener("input",e=>{ const box=e.target.closest(".ev"); if(!box||VIEW) return; const ev=state.events[+box.dataset.e], k=e.target.dataset.ek; if(!k) return; ev[k]=e.target.value; touchEvent(ev); });
 $("events").addEventListener("click",async e=>{ const b=e.target.closest("[data-del]"); if(!b||VIEW) return; if(!await askConfirm("この記録を削除しますか？","削除")) return; const ev=state.events[+b.dataset.del]; ev.del=true; touchEvent(ev); renderEvents(); });
@@ -919,6 +995,8 @@ function dataRows(){ const out=[DATA_HEAD], S=SPEC[state.equip];
   state.rows.forEach((r,i)=>{ if(!rowHas(r)) return; const k=kubunOf(r), ts=timeSpec(r);
     out.push([state.date,state.equip,i+1,r.hin,r.name,k?KL[k]:"",r.lot,r.pal,r.st,r.t1,r.t2,r.t3,r.amp,r.ampR,r.worker,ts?rng(ts):"",rng(S.amp),jTxt(r),noteFull(r),state.balls||"",state.haisa||"",state.confirmBy]); });
   return out; }
+function haiRows(){ const out=[["日付","設備","時刻","品番","品名","ロット","造型日","個数","理由","メモ","作業者"]];
+  liveHai().forEach(h=>{ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(h.lot||""); out.push([state.date,state.equip,h.t||"",h.hin||"",h.name||"",h.lot||"",m?`20${m[1]}-${String(m[2]).padStart(2,"0")}-${String(m[3]).padStart(2,"0")}`:"",num(h.n)!=null?num(h.n):"",h.why||"",h.memo||"",h.person||""]); }); return out; }
 function eventRows(){ const out=[["日付","設備","No","発生時刻","復旧時刻","担当","異常/変化点内容","処置内容"]];
   liveEvents().forEach((e,i)=>out.push([state.date,state.equip,i+1,e.start,e.end,e.person,e.content,e.action])); return out; }
 function buildNippoSheet(){
@@ -942,11 +1020,15 @@ function buildNippoSheet(){
   const Wr=st({border:1,wrap:true}); const LE=liveEvents(); (LE.length?LE:[{start:"",end:"",person:"",content:"",action:""}]).forEach(e=>{
     S.set(0,y,e.start,B); S.set(1,y,e.end,B); S.set(2,y,e.person,B); S.merge(3,y,7,y,e.content,Wr); S.merge(8,y,L,y,e.action,Wr);
     const lines=Math.max(1,...[e.content,e.action].map(t=>String(t||"").split("\n").reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/24)),0))); S.heights[y]=Math.max(30,lines*16); y++; });
+  // 廃却記録
+  y++; const LH=liveHai(); S.merge(0,y,L,y,`廃却記録（合計 ${LH.reduce((a,h)=>a+(num(h.n)||0),0)} 個）`,st({font:1,fill:"head",border:1})); y++;
+  S.set(0,y,"時刻",H); S.merge(1,y,2,y,"品番",H); S.set(3,y,"品名",H); S.set(4,y,"ロット",H); S.set(5,y,"個数",H); S.merge(6,y,7,y,"理由",H); S.merge(8,y,11,y,"メモ",H); S.set(L,y,"作業者",H); y++;
+  (LH.length?LH:[{}]).forEach(h=>{ S.set(0,y,h.t||"",B); S.merge(1,y,2,y,h.hin||"",B); S.set(3,y,h.name||"",B); S.set(4,y,h.lot||"",B); S.set(5,y,num(h.n)!=null?num(h.n):"",B); S.merge(6,y,7,y,h.why||"",B); S.merge(8,y,11,y,h.memo||"",Wr); S.set(L,y,h.person||"",B); S.heights[y]=24; y++; });
   return S;
 }
 function tableSheet(name,rows,widths){ const S=new Sheet(name); S.freeze=1; S.cols=widths; const H=st({font:1,fill:"head",border:1,h:"center",wrap:true});
   rows.forEach((row,r)=>row.forEach((v,c)=>S.set(c,r,v,r===0?H:st({border:1})))); S.autoFilter="A1:"+ref(rows[0].length-1,Math.max(rows.length-1,0)); S.heights[0]=32; return S; }
-function buildXlsx(){ return workbook([buildNippoSheet(), tableSheet("データ",dataRows(),[11,13,5,16,6,12,8,8,8,6,6,6,7,7,9,10,10,5,30,8,10]), tableSheet("異常変化点",eventRows(),[11,13,5,9,9,10,50,50])]); }
+function buildXlsx(){ return workbook([buildNippoSheet(), tableSheet("データ",dataRows(),[11,13,5,16,6,12,8,8,8,6,6,6,7,7,9,10,10,5,30,8,10]), tableSheet("異常変化点",eventRows(),[11,13,5,9,9,10,50,50]), tableSheet("廃却",haiRows(),[11,13,8,16,14,12,11,7,10,30,10])]); }
 function fileName(){ return "ショット日報_"+state.equip+"_"+state.date.replace(/-/g,"")+".xlsx"; }
 $("btnCsv").onclick=async()=>{
   if(!state.rows.some(rowHas)&&!liveEvents().length){ toast("入力データがありません"); return; }
@@ -1010,6 +1092,7 @@ const Sync=(function(){
     const d=state.date, e=state.equip; let u, raw;
     if(type==="header"){ u=state.hu||Date.now(); raw={confirmBy:state.confirmBy,balls:state.balls,haisa:state.haisa||0}; }
     else if(type==="row"){ const r=state.rows[ref]; u=r.u||Date.now(); const k=kubunOf(r); raw=Object.assign({},r,{kubunOut:k?KL[k]:"",jOut:rowHas(r)?jTxt(r):"",noteOut:noteFull(r)}); }
+    else if(type==="hai"){ const h=state.hai.find(x=>x.id===ref); u=h.u; raw=Object.assign({},h); }
     else { const ev=state.events.find(x=>x.id===ref); u=ev.u; raw=Object.assign({},ev); }
     return {k:`${type}|${d}|${e}|${ref}`,op:{type,date:d,equip:e,ref:String(ref),u,raw}}; }
   function queue(type,ref){ if(!on()||VIEW) return; const it=build(type,ref); try{ window.__chg&&window.__chg.mark(it.k,it.op); }catch(e){} q=q.filter(x=>x.k!==it.k); q.push(it); persist(); status(); clearTimeout(timer); timer=setTimeout(flush,1200); }
@@ -1024,16 +1107,18 @@ const Sync=(function(){
     if(!on()||navigator.onLine===false) return; const d=state.date,e=state.equip; let j;
     try{ j=await call({action:"load",token:cfg.token,date:d,equip:e}); lastErr=""; try{ window.__chg&&window.__chg.seen((j.items||[]).map(it=>({k:`${it.type}|${d}|${e}|${it.ref}`,raw:it.raw}))); }catch(_e){} }catch(err){ lastErr=String(err.message||err); status(); return; }
     if(state.date!==d||state.equip!==e) return;
-    let changed=false, selChanged=false, evChanged=false;
+    let changed=false, selChanged=false, evChanged=false, haiChanged=false;
     (j.items||[]).forEach(it=>{ const k=`${it.type}|${d}|${e}|${it.ref}`; if(pending(k)) return; const raw=it.raw||{};
       if(it.type==="header"){ if((it.u||0)>(state.hu||0)){ state.confirmBy=String(raw.confirmBy??""); state.balls=+raw.balls||0; state.haisa=+raw.haisa||0; state.hu=it.u; changed=true; if(document.activeElement!==$("confirmBy")) $("confirmBy").value=state.confirmBy; renderBalls(); } }
       else if(it.type==="row"){ const i=+it.ref; if(!(i>=0&&i<1000)) return; while(state.rows.length<=i) state.rows.push(blankRow());
         if((it.u||0)>(state.rows[i].u||0)){ state.rows[i]=normRow(Object.assign({},raw,{u:it.u})); changed=true; if(i===sel) selChanged=true; } }
+      else if(it.type==="hai"){ const lh=state.hai.find(x=>x.id===it.ref); const h=Object.assign({id:it.ref,t:"",hin:"",name:"",lot:"",n:"",why:"",memo:"",person:""},raw,{u:it.u});
+        if(!lh){ state.hai.push(h); changed=true; haiChanged=true; } else if((it.u||0)>(lh.u||0)){ Object.assign(lh,h); changed=true; haiChanged=true; } }
       else if(it.type==="event"){ const le=state.events.find(x=>x.id===it.ref); const ev=Object.assign({id:it.ref,start:"",end:"",person:"",content:"",action:""},raw,{u:it.u});
         if(!le){ state.events.push(ev); changed=true; evChanged=true; } else if((it.u||0)>(le.u||0)){ Object.assign(le,ev); changed=true; evChanged=true; } } });
     if(changed){ ensureRows(); save(); refreshLight();
       const act=document.activeElement, inside=s=>act&&act.closest&&act.closest(s);
-      if(selChanged&&!inside("#entryCard")&&!$("dlgPad").open) renderEntry(); if(evChanged&&!inside("#events")) renderEvents();
+      if(selChanged&&!inside("#entryCard")&&!$("dlgPad").open) renderEntry(); if(evChanged&&!inside("#events")) renderEvents(); if(haiChanged&&!inside("#haiList")) renderHai();
       if(!VIEW) toast("他の端末の入力を読み込みました"); }
     status(); }
   function status(){ const b=$("syncStat"); if(!b) return; if(!on()){ b.hidden=true; return; } b.hidden=false; const n=q.length;
@@ -1227,7 +1312,7 @@ renderAll();
 { const fit=()=>{ const h=document.querySelector("header.top"); document.documentElement.style.setProperty("--hdrH",(getComputedStyle(h).position==="sticky"?h.offsetHeight:0)+"px"); }; fit(); window.addEventListener("resize",fit); }
 if(VIEW){ $("viewBadge").hidden=false; document.title="ショット日報（閲覧用）"; document.querySelectorAll("#entryCard input,#confirmBy").forEach(el=>el.readOnly=true); }
 Sync.status(); Sync.flush().then(()=>Sync.pull()); Master.load(false); ZLink.load(true); Crew.pull(); if(!/[?&]export=/.test(location.search)) P2.refresh();
-const EXP={csv:()=>dataRows(), master:()=>Master.load(true), load:(d,q)=>load(d,q), empty:()=>!state.rows.some(rowHas)&&!liveEvents().length, name:()=>fileName()};
+const EXP={csv:()=>dataRows(), master:()=>Master.load(true), load:(d,q)=>load(d,q), empty:()=>!state.rows.some(rowHas)&&!liveEvents().length&&!liveHai().length, name:()=>fileName()};
 // ---- 自動Excel出力（URL末尾に ?export=開始日..終了日 を付けて開くと、その期間の日報Excelを作って画面に埋め込む）----
 (async function(){
   const m=/[?&]export=([^&#]*)/.exec(location.search); if(!m) return;
@@ -1335,7 +1420,9 @@ $("btnKosho").onclick=()=>{ if(VIEW) return; const n=state.events.length; $("btn
 #hsOv tr.run td{background:#e8eef0;font-weight:bold;border-top:3px solid #1d4e5c}
 #hsOv .pz{display:inline-block;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:bold;white-space:nowrap}
 #hsOv .src{font-size:11px;color:#4e342e;border:1px solid #a1887f;border-radius:5px;padding:0 4px;white-space:nowrap}
-#hsOv.inline{position:static;display:flex;z-index:auto;min-height:75vh}
+#hsOv.inline{position:static;display:none;z-index:auto;min-height:75vh}
+#hsOv.inline.on{display:flex}
+#hsPage[hidden] #hsOv{display:none!important}
 #hsOv.inline .hh{display:none}#hsOv.inline .hb{overflow:visible}
 .hsbtn{background:#ffd54f!important;color:#3a2a00!important;border-color:#ffd54f!important;font-weight:bold}
 @media (max-width:700px){ #hsOv .q1{grid-template-columns:1fr} #hsOv .tabs button{font-size:14px;min-height:52px} #hsOv .tabs button .n{top:2px;right:4px} }
@@ -1385,7 +1472,7 @@ const num=v=>{ if(v===""||v==null) return null; const n=parseFloat(String(v).rep
 const norm=h=>String(h||"").normalize("NFKC").toUpperCase().replace(/[\s　]/g,"").replace(/^RD0*(\d)/,"RD$1");
 const lotDate=l=>{ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`20${m[1]}-${pad(m[2])}-${pad(m[3])}`:""; };
 const lotOf=d=>`C${d.slice(2,4)}-${+d.slice(5,7)}-${+d.slice(8)}`;
-let tab=ME, sortK={z:["d",-1],c:["d",-1],s:["d",-1],k:["d",-1],m:["d",-1]}, DATA={z:[],c:[],s:[],k:[]}, EVS=[], H4=[], FIX={}, busy=false, seq=0;
+let tab=ME, sortK={z:["d",-1],c:["d",-1],s:["d",-1],k:["d",-1],m:["d",-1]}, DATA={z:[],c:[],s:[],k:[]}, HAI=[], EVS=[], H4=[], FIX={}, busy=false, seq=0;
 const CFG={}, MON={};   // 設定と、読みこんだ月の日報（工程|月 → [{date,equip,items}]）
 async function cfgOf(p){ if(CFG[p]!==undefined) return CFG[p]; try{ const t=await (await fetch(P[p].path+"config.js",{cache:"no-store"})).text(); const w={}; new Function("window",t)(w); const c=w.SUNA_CONFIG||w.HENKA_CONFIG||{}; CFG[p]=c.syncUrl?c:null; }catch(e){ CFG[p]=null; } return CFG[p]; }
 async function getJ(c,params){ const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams(Object.assign({token:c.token||""},params)); const j=await (await fetch(u,{redirect:"follow"})).json(); if(!j.ok) throw new Error(j.error||"error"); return j; }
@@ -1409,17 +1496,20 @@ function parse(p,days){ const out=[];
         const L=r.lot2?[[r.lot1||r.lot,num(r.t1)||0,r.d1||{}],[r.lot2,num(r.t2)||0,r.d2||{}]]:[[r.lot1||r.lot,num(r.total)||0,r.d||{}]];
         L.forEach(([l,g,dd])=>{ const ng=ngOf(dd), ok=r.bari?0:g; out.push({d,eq,no:+it.ref+1,hin:r.hin,t:(r.st||"")+(r.en?"〜"+r.en:"〜"),ts:r.st||"",lot:l||"",ok,ng,rate:ok+ng?ng/(ok+ng)*100:0,det:det(dd),bari:!!r.bari}); }); }); });
   return out; }
+// ショット日報の「廃却記録」
+function haiOf(days){ const out=[]; days.forEach(x=>{ (Array.isArray(x.items)?x.items:[]).forEach(it=>{ if(it.type!=="hai") return; const h=it.raw||{}; if(h.del||!h.hin) return;
+  out.push({d:x.date,eq:x.equip,hin:h.hin,name:h.name||"",lot:h.lot||"",n:num(h.n)||0,why:h.why||"",memo:h.memo||"",w:h.person||"",t:h.t||""}); }); }); return out; }
 function months(f,t){ const a=f?new Date(f+"T00:00"):new Date(new Date().getFullYear(),new Date().getMonth()-5,1), b=t?new Date(t+"T00:00"):new Date(), L=[];
   for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=b&&L.length<13;d.setMonth(d.getMonth()+1)) L.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`); return L; }
 async function search(){ const h=norm($("hsHin").value); if(h.length<3){ render(); return; } const my=++seq, M=months($("hsFrom").value,$("hsTo").value), cm=ymd(new Date()).slice(0,7);
   const ks=["z","c","s","k"], tot=ks.length*M.length; let done=0; busy=true;
   const prog=()=>{ if(my===seq) $("hsPanel").innerHTML=`<div class="empty">日報を読みこんでいます… ${done} / ${tot}<div class="prog"><i style="width:${Math.round(done/tot*100)}%"></i></div><span class="sub">はじめて読む月は少し時間がかかります（2回目からは速くなります）</span></div>`; };
-  prog(); const R={z:[],c:[],s:[],k:[]}, EV=[], HH=[]; let F={};
-  await Promise.all([...ks.map(async p=>{ for(const m of M){ try{ const days=await month(p,m,m===cm); R[p].push(...parse(p,days)); if(p==="z"||p==="c") EV.push(...evOf(p,days)); }catch(e){} done++; prog(); } }),
+  prog(); const R={z:[],c:[],s:[],k:[]}, EV=[], HH=[], HA=[]; let F={};
+  await Promise.all([...ks.map(async p=>{ for(const m of M){ try{ const days=await month(p,m,m===cm); R[p].push(...parse(p,days)); if(p==="z"||p==="c") EV.push(...evOf(p,days)); if(p==="s") HA.push(...haiOf(days)); }catch(e){} done++; prog(); } }),
     ...["y","u"].map(async p=>{ for(const m of M){ try{ EV.push(...evOf(p,await month(p,m,m===cm))); }catch(e){} } }),
     (async()=>{ for(const m of M){ try{ HH.push(...await h4Month(m,m===cm)); }catch(e){} } })(),
     (async()=>{ F=await fixLoad(); })()]);
-  if(my!==seq) return; busy=false; DATA=R; EVS=EV; H4=HH; FIX=F; addHins(R); whoList(); render(); }
+  if(my!==seq) return; busy=false; DATA=R; HAI=HA; EVS=EV; H4=HH; FIX=F; addHins(R); whoList(); render(); }
 // ---- 4M・異常変化点（各工程の日報の「異常・変化点」と、異常・4M変化点管理表）----
 const M4K=["人","設備","材料","方法","その他"];
 const M4_FIX=[[/【機械故障】|機械故障/,"設備"],[/原材料の規格外|銑鉄\s*0\s*kg/,"材料"],[/製造条件/,"方法"]];
@@ -1449,7 +1539,7 @@ function m4Runs(Z){ const out=[]; const moved=new Set(H4.map(r=>r.src).filter(Bo
 function filtered(){ const h=norm($("hsHin").value), f=$("hsFrom").value, t=$("hsTo").value, lot=$("hsLot").value.trim().toUpperCase(), who=$("hsWho").value;
   const ok=x=>h.length>=3&&norm(x.hin).includes(h)&&(!f||x.d>=f)&&(!t||x.d<=t), okW=(x,p)=>!who||p!==(tab==="m"?"z":tab)||x.eq===who;
   const lz=x=>!lot||lotOf(x.d).toUpperCase().includes(lot), ll=x=>!lot||String(x.lot).toUpperCase().includes(lot);
-  return {z:DATA.z.filter(x=>ok(x)&&okW(x,"z")&&lz(x)),c:DATA.c.filter(x=>ok(x)&&okW(x,"c")&&lz(x)),s:DATA.s.filter(x=>ok(x)&&okW(x,"s")&&ll(x)),k:DATA.k.filter(x=>ok(x)&&okW(x,"k")&&ll(x))}; }
+  return {z:DATA.z.filter(x=>ok(x)&&okW(x,"z")&&lz(x)),c:DATA.c.filter(x=>ok(x)&&okW(x,"c")&&lz(x)),s:DATA.s.filter(x=>ok(x)&&okW(x,"s")&&ll(x)),k:DATA.k.filter(x=>ok(x)&&okW(x,"k")&&ll(x)),h:HAI.filter(x=>ok(x)&&ll(x))}; }
 function whoList(){ const v=$("hsWho").value, h=norm($("hsHin").value), all=[...new Set(DATA[tab==="m"?"z":tab].filter(x=>!h||norm(x.hin).includes(h)).map(x=>x.eq))].sort();
   $("hsWho").innerHTML=`<option value="">すべて</option>`+all.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join(""); if(!all.includes(v)) $("hsWho").value=""; }
 function sortL(L,p){ const [k,dir]=sortK[p]; return [...L].sort((a,b)=>{ const x=a[k],y=b[k]; const c=(typeof x==="number"||typeof y==="number")?((x??-1e9)-(y??-1e9)):String(x??"").localeCompare(String(y??""));
@@ -1473,18 +1563,29 @@ function render(){ const P0=$("hsPanel"); document.querySelectorAll("#hsTabs but
       `<div class="tw"><table><thead><tr>${th("c","d","日付・ロット")}${th("c","eq","号機")}${th("c","ch","チャージ")}${th("c","ts","時刻")}${th("c","hin","品番")}${th("c","temp","注湯温度（℃）")}<th>規格（℃）</th>${th("c","j","判定")}${th("c","re","再測定（℃）")}${th("c","w","作業者")}<th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td>${dl(x)} <span class="lot">${hl(lotOf(x.d))}</span></td><td>${esc(x.eq)}</td><td class="n">${x.ch}</td><td>${esc(x.t)}</td><td>${esc(x.hin)}</td><td class="n ${x.j==="×"?"ng":""}" style="font-size:17px"><b>${x.temp??""}</b></td><td class="sub" style="white-space:nowrap">${esc(x.spec)}</td><td style="text-align:center" class="${x.j==="×"?"ng":""}">${esc(x.j)}</td><td class="n">${x.re!=null?`${x.re}${x.fin&&x.fin!==x.j?`（${esc(x.fin)}）`:""}`:(x.j==="×"?'<span class="ng">なし</span>':"")}</td><td>${esc(x.w)}</td><td>${openBtn("c",x)}</td></tr>`).join("")+`</tbody></table></div>`; }
   else if(tab==="s"){ const tm=L.reduce((a,x)=>a+x.tm,0), re=L.filter(x=>x.t2).length, lots=new Set(L.map(x=>x.lot).filter(Boolean)).size;
-    h=`<div class="tiles"><div class="tile"><div class="l">ショット</div><div class="v">${L.length} 件</div><div class="s">${days} 日（${rng}）</div></div><div class="tile"><div class="l">投射時間の合計</div><div class="v">${f0(tm)} 分</div><div class="s">${tm>=60?`${Math.floor(tm/60)}時間${Math.round(tm%60)}分・`:""}1件平均 ${(tm/L.length).toFixed(1)} 分</div></div><div class="tile"><div class="l">再ショットあり</div><div class="v">${re} 件</div><div class="s">ロット数 ${lots}</div></div></div>`+
+    h=`<div class="tiles"><div class="tile"><div class="l">ショット</div><div class="v">${L.length} 件</div><div class="s">${days} 日（${rng}）</div></div><div class="tile"><div class="l">投射時間の合計</div><div class="v">${f0(tm)} 分</div><div class="s">${tm>=60?`${Math.floor(tm/60)}時間${Math.round(tm%60)}分・`:""}1件平均 ${(tm/L.length).toFixed(1)} 分</div></div><div class="tile"><div class="l">再ショットあり</div><div class="v">${re} 件</div><div class="s">ロット数 ${lots}</div></div><div class="tile"><div class="l">廃却</div><div class="v ${R.h.length?"ng":""}">${f0(R.h.reduce((a,x)=>a+x.n,0))} 個</div><div class="s">${R.h.length} 件</div></div></div>`+
       `<div class="tw"><table><thead><tr>${th("s","d","日付")}${th("s","eq","設備")}${th("s","hin","品番")}${th("s","ts","時刻")}${th("s","lot","ロット（造型日）")}${th("s","pal","パレット")}${th("s","t1","初（分）")}${th("s","t2","再（分）")}${th("s","t3","再々（分）")}${th("s","tm","投射時間 合計（分）")}${th("s","w","作業者")}<th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td>${dl(x)}</td><td>${esc(x.eq)}</td><td>${esc(x.hin)}</td><td>${esc(x.t)}</td><td>${x.lot?`<span class="lot">${hl(x.lot)}</span>${lotDate(x.lot)?` <span class="sub">造型 ${md(lotDate(x.lot))}</span>`:""}`:"－"}</td><td class="n">${esc(x.pal)}</td><td class="n">${x.t1||""}</td><td class="n">${x.t2||""}</td><td class="n">${x.t3||""}</td><td class="n"><b>${x.tm||""}</b></td><td>${esc(x.w)}</td><td>${openBtn("s",x)}</td></tr>`).join("")+
-      `<tr class="sum"><td colspan="6">合計（${L.length} 件）</td><td class="n">${f0(L.reduce((a,x)=>a+x.t1,0))}</td><td class="n">${L.reduce((a,x)=>a+x.t2,0)?f0(L.reduce((a,x)=>a+x.t2,0)):""}</td><td class="n">${L.reduce((a,x)=>a+x.t3,0)?f0(L.reduce((a,x)=>a+x.t3,0)):""}</td><td class="n">${f0(tm)}</td><td colspan="2"></td></tr></tbody></table></div>`; }
+      `<tr class="sum"><td colspan="6">合計（${L.length} 件）</td><td class="n">${f0(L.reduce((a,x)=>a+x.t1,0))}</td><td class="n">${L.reduce((a,x)=>a+x.t2,0)?f0(L.reduce((a,x)=>a+x.t2,0)):""}</td><td class="n">${L.reduce((a,x)=>a+x.t3,0)?f0(L.reduce((a,x)=>a+x.t3,0)):""}</td><td class="n">${f0(tm)}</td><td colspan="2"></td></tr></tbody></table></div>`+haiTbl(R.h); }
   else { const ok=L.reduce((a,x)=>a+x.ok,0), ng=L.reduce((a,x)=>a+x.ng,0), det={}; L.forEach(x=>String(x.det).split("・").forEach(s=>{ const m=/^(.*?)(\d+(?:\.\d+)?)$/.exec(s); if(m) det[m[1]]=(det[m[1]]||0)+(+m[2]); })); const top=Object.entries(det).sort((a,b)=>b[1]-a[1]);
     h=`<div class="tiles"><div class="tile"><div class="l">検査数（良品＋不良）</div><div class="v">${f0(ok+ng)} 個</div><div class="s">${L.length} 件・${days} 日（${rng}）</div></div><div class="tile"><div class="l">不良</div><div class="v ${ng?"ng":""}">${f0(ng)} 個</div><div class="s">不良率 ${ok+ng?(ng/(ok+ng)*100).toFixed(2):"0.00"}%</div></div><div class="tile"><div class="l">多い不良</div><div class="v" style="font-size:18px">${top.slice(0,2).map(([k,v])=>`${esc(k)} ${v}`).join("・")||"－"}</div></div></div>`+
       `<div class="tw"><table><thead><tr>${th("k","d","日付")}${th("k","eq","検査員")}${th("k","hin","品番")}${th("k","ts","時刻")}${th("k","lot","ロット（造型日）")}${th("k","ok","良品")}${th("k","ng","不良")}${th("k","rate","不良率")}<th>不良の内訳</th><th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td>${dl(x)}</td><td>${esc(x.eq)}</td><td>${esc(x.hin)}</td><td style="white-space:nowrap">${esc(x.t)}</td><td>${x.lot?`<span class="lot">${hl(x.lot)}</span>${lotDate(x.lot)?` <span class="sub">造型 ${md(lotDate(x.lot))}</span>`:""}`:"－"}</td><td class="n">${x.bari?'<span class="sub">バリ取り</span>':f0(x.ok)}</td><td class="n ${x.ng?"ng":""}">${x.ng||""}</td><td class="n">${x.ok+x.ng?x.rate.toFixed(2)+"%":""}</td><td class="sub">${esc(x.det)}</td><td>${openBtn("k",x)}</td></tr>`).join("")+
-      `<tr class="sum"><td colspan="5">合計（${L.length} 件）</td><td class="n">${f0(ok)}</td><td class="n">${f0(ng)}</td><td class="n">${ok+ng?(ng/(ok+ng)*100).toFixed(2):"0.00"}%</td><td colspan="2"></td></tr></tbody></table></div>`; }
+      `<tr class="sum"><td colspan="5">合計（${L.length} 件）</td><td class="n">${f0(ok)}</td><td class="n">${f0(ng)}</td><td class="n">${ok+ng?(ng/(ok+ng)*100).toFixed(2):"0.00"}%</td><td colspan="2"></td></tr></tbody></table></div>`+lotTbl(R); }
   P0.innerHTML=h;
   P0.querySelectorAll("th[data-s]").forEach(e=>e.onclick=()=>{ const s=sortK[tab], k=e.dataset.s; sortK[tab]=[k,s[0]===k?-s[1]:(k==="d"||k==="ts"?-1:1)]; render(); });
   bindOpen(P0); }
+function haiTbl(H){ if(!H.length) return `<div class="sub" style="margin-top:10px">この条件の廃却記録はありません</div>`; const tot=H.reduce((a,x)=>a+x.n,0), wy={}; H.forEach(x=>wy[x.why||"未入力"]=(wy[x.why||"未入力"]||0)+x.n);
+  return `<h4 style="margin:14px 0 6px;color:#b71c1c">🗑 廃却記録（合計 ${f0(tot)} 個：${Object.entries(wy).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} ${v}`).join("・")}）</h4><div class="tw"><table><thead><tr><th>日付</th><th>設備</th><th>時刻</th><th>品番</th><th>ロット（造型日）</th><th>個数</th><th>理由</th><th>メモ</th><th>作業者</th></tr></thead><tbody>`+
+    [...H].sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t)).map(x=>`<tr><td><b>${md(x.d)}</b>(${wd(x.d)})</td><td>${esc(x.eq)}</td><td>${esc(x.t)}</td><td>${esc(x.hin)}</td><td>${x.lot?`<span class="lot">${hl(x.lot)}</span>${lotDate(x.lot)?` <span class="sub">造型 ${md(lotDate(x.lot))}</span>`:""}`:"－"}</td><td class="n ng">${x.n}</td><td>${esc(x.why)}</td><td class="sub">${esc(x.memo)}</td><td>${esc(x.w)}</td></tr>`).join("")+`</tbody></table></div>`; }
+// ロット（造型日）ごと：造型した数 − 検査した数（良品＋不良）− 廃却 ＝ 残り
+function lotTbl(R){ const by={}; const g=d=>by[d]||(by[d]={z:0,k:0,h:0,hin:new Set()});
+  R.k.forEach(x=>{ const d=lotDate(x.lot); if(!d) return; const o=g(d); o.k+=x.ok+x.ng; o.hin.add(x.hin); });
+  R.h.forEach(x=>{ const d=lotDate(x.lot); if(!d) return; const o=g(d); o.h+=x.n; o.hin.add(x.hin); });
+  const ds=Object.keys(by).sort().reverse(); if(!ds.length) return "";
+  const hq=norm($("hsHin").value); ds.forEach(d=>{ by[d].z=DATA.z.filter(x=>x.d===d&&norm(x.hin).includes(hq)).reduce((a,x)=>a+x.q,0); });
+  return `<h4 style="margin:14px 0 6px">ロット（造型日）ごと：造型 − 検査 − 廃却 ＝ 残り</h4><div class="tw"><table><thead><tr><th>ロット（造型日）</th><th>造型した数</th><th>検査（良品＋不良）</th><th>ショットで廃却</th><th>残り</th></tr></thead><tbody>`+
+    ds.map(d=>{ const o=by[d], rest=o.z-o.k-o.h; return `<tr><td><span class="lot">${lotOf(d)}</span> <span class="sub">${md(d)}(${wd(d)})</span></td><td class="n">${o.z?f0(o.z):'<span class="sub">期間外・記録なし</span>'}</td><td class="n">${f0(o.k)}</td><td class="n ${o.h?"ng":""}">${o.h||""}</td><td class="n"><b class="${o.z&&rest<0?"ng":""}">${o.z?f0(rest):"－"}</b></td></tr>`; }).join("")+`</tbody></table></div><div class="sub">造型した数は、期間内の造型日報から（期間の外の造型日は「期間外」）。マイナスは数の入れまちがいの可能性があります。</div>`; }
 function bindOpen(P0){ P0.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{ const [p,d,e,n]=b.dataset.j.split("|"); if(window.__hsJump){ window.__hsJump(p,d,e,n); return; } location.href=P[p].path+"?jump="+encodeURIComponent([d,e,n].join("|")); }); }
 function m4Html(RUNS){ const W=RUNS.filter(r=>r.L.length), all=W.flatMap(r=>r.L), cnt={}; all.forEach(e=>cnt[e.m4]=(cnt[e.m4]||0)+1);
   let h=`<div class="tiles">`+M4K.map(k=>`<div class="tile"><div class="l"><span class="m4b m4-${k}">${k==="その他"?"その他・未分類":k}</span></div><div class="v">${cnt[k]||0} 件</div></div>`).join("")+`</div>`+
@@ -1540,6 +1641,7 @@ if(IN_KANRI) $("hsOv").classList.add("inline");
 <!-- ===== 後日の変更の通知：前の日の日報を、翌朝 7:30（毎朝の自動出力）より後に変えたら、変更前→変更後を管理者画面に知らせる ===== -->
 <!-- ===== 後日の変更の通知：前の日の日報を、翌朝 7:30（毎朝の自動出力）より後に変えたら、変更前→変更後を管理者画面に知らせる ===== -->
 <!-- ===== 後日の変更の通知：前の日の日報を、翌朝 7:30（毎朝の自動出力）より後に変えたら、変更前→変更後を管理者画面に知らせる ===== -->
+<!-- ===== 後日の変更の通知：前の日の日報を、翌朝 7:30（毎朝の自動出力）より後に変えたら、変更前→変更後を管理者画面に知らせる ===== -->
 <script>
 (function(){
 "use strict";
@@ -1582,7 +1684,7 @@ function fin(k){ var op = latest[k]; if(!op) return; delete latest[k]; clearTime
   base[k] = now; if(!ch.length) return;
   var c = contentOf(op), who = c.worker || c.person || c.inspector || (APPN === "検査" ? op.equip : "") || "";
   var no = op.type === "row" ? (op.slot != null ? +op.slot + 1 : +op.ref + 1) : null;
-  var kind = op.type === "row" ? "行" : op.type === "header" ? "見出し" : op.type === "event" ? "異常/変化点" : op.type;
+  var kind = op.type === "row" ? "行" : op.type === "header" ? "見出し" : op.type === "event" ? "異常/変化点" : op.type === "hai" ? "廃却記録" : op.type;
   var raw = {id:uid(), app:APPN, d:op.date, equip:op.equip || "", kind:kind, no:no, hin:c.hin || ((c.items || [])[0] || {}).hin || "", who:String(who), at:Date.now(), ch:ch.slice(0, 40), more:Math.max(0, ch.length - 40), known:known};
   var m = new Date(); m = m.getFullYear() + "-" + String(m.getMonth()+1).padStart(2, "0");
   Q.push({type:"chg", date:m, equip:"chg", ref:raw.id, u:raw.at, raw:raw}); LSS("chg:q", Q); flush(); }
