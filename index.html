@@ -174,6 +174,7 @@ body.is-apron .eqnow{background:#e65100}
 .hai .whys button.on{background:#c62828;color:#fff}
 .hai .hfoot{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.hai .hfoot label{flex:1 1 200px}
 .hai .warn{color:#b00020;font-size:13px;font-weight:bold}
+.hai .hsg{position:relative}.hai .sugg{z-index:30}.hai .sugg .tg{font-size:11px;background:#e3f2fd;color:#0d47a1;border-radius:4px;padding:1px 5px;margin-left:6px}
 .haisum{font-size:15px;font-weight:bold;color:#b71c1c;margin:4px 0 8px}
 #btnAddHai{background:#c62828;color:#fff;border-color:#c62828;font-weight:bold}#btnAddHai .id{color:#ffcdd2}
 @media (max-width:700px){ .hai{grid-template-columns:1fr 1fr} }
@@ -828,8 +829,8 @@ function renderHai(){ renderHaiLists(); renderHaiJump(); const L=liveHai(), tot=
   $("haiList").innerHTML=state.hai.map((h,i)=>h.del?"":`
    <div class="hai" data-h="${i}">
      <label class="f">時刻 <span class="id">Waktu</span><input type="time" data-hk="t" value="${esc(h.t)}" ${ro}></label>
-     <label class="f">品番 <span class="id">No. produk</span><input data-hk="hin" list="haiHins" value="${esc(h.hin)}" autocapitalize="characters" autocomplete="off" ${ro}>${h.name?`<span class="small">${esc(h.name)}</span>`:""}</label>
-     <label class="f">ロット <span class="id">Lot</span><input data-hk="lot" list="haiLots" value="${esc(h.lot)}" autocapitalize="characters" autocomplete="off" placeholder="例 C26-12-1" ${ro}></label>
+     <div class="f hsg"><span class="small">品番 <span class="id">No. produk</span></span><input data-hk="hin" value="${esc(h.hin)}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="2文字以上で候補" ${ro}>${h.name?`<span class="small hnm">${esc(h.name)}</span>`:""}<div class="sugg" hidden></div></div>
+     <div class="f hsg"><span class="small">ロット <span class="id">Lot</span></span><input data-hk="lot" value="${esc(h.lot)}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="例 C26-12-1" ${ro}><div class="sugg" hidden></div></div>
      <div class="f"><span class="small">個数 <span class="id">Jumlah</span></span><div class="cnt"><button data-hc="-1">－</button><input data-hk="n" inputmode="numeric" value="${esc(h.n)}" ${ro}><span>個</span><button data-hc="1" class="pri">＋</button></div></div>
      <div class="f wide"><span class="small">理由 <span class="id">Alasan</span></span><div class="whys">${HAI_WHY.map(w=>`<button data-hw="${w}" class="${h.why===w?"on":""}" ${VIEW?"disabled":""}>${w}</button>`).join("")}</div></div>
      <div class="hfoot wide"><label class="f">メモ${h.why==="その他"?"（その他の内容を書いてください）":""} <span class="id">Catatan</span><input data-hk="memo" value="${esc(h.memo)}" lang="ja" ${ro}></label>
@@ -850,7 +851,29 @@ $("haiList").addEventListener("input",e=>{ if(VIEW) return; const box=e.target.c
   if(v!==e.target.value&&k!=="hin"&&k!=="lot") e.target.value=v; h[k]=v; if(k==="hin") h.name=haiName(v); touchHai(h); haiBoxUpd(box,h); renderHaiJump(); const L=liveHai(); $("haiSum").textContent=`廃却 合計 ${L.reduce((a,x)=>a+(num(x.n)||0),0)} 個（${L.length} 件）`; });
 // 入力中は画面を作り直さない（作り直すと、そのあとのタップが効かなくなる）→ 注意の文と品名だけ書きかえる
 function haiBoxUpd(box,h){ let w=box.querySelector(".warn"); const t=haiWarn(h); if(t){ if(!w){ w=document.createElement("div"); w.className="warn wide"; box.appendChild(w); } w.textContent="⚠ "+t; } else if(w) w.remove();
-  const hl=box.querySelector('[data-hk="hin"]').parentNode; let sp=hl.querySelector(".small"); if(h.name){ if(!sp){ sp=document.createElement("span"); sp.className="small"; hl.appendChild(sp); } sp.textContent=h.name; } else if(sp) sp.remove(); }
+  const hi=box.querySelector('[data-hk="hin"]'), hl=hi.parentNode; let sp=hl.querySelector(".hnm"); if(h.name){ if(!sp){ sp=document.createElement("span"); sp.className="small hnm"; hi.after(sp); } sp.textContent=h.name; } else if(sp) sp.remove(); }
+// ---- 廃却：品番・ロットの候補（今日のショットの品番が先、つぎに品番マスター）----
+function haiHinList(q){ const n=normHin(q), seen=new Set(), out=[];
+  [...state.rows].reverse().forEach(r=>{ if(!r.hin) return; const k=normHin(r.hin); if(seen.has(k)) return; if(n&&!k.includes(n)) return; seen.add(k); out.push({hin:r.hin,name:r.name||"",today:true}); });
+  if(n.length>=2) suggest(q).forEach(m=>{ if(!seen.has(m.n)){ seen.add(m.n); out.push({hin:m.hin,name:m.name||""}); } });
+  return out.slice(0,15); }
+function haiLotList(h,q){ const n=String(q||"").toUpperCase(), out=[], seen=new Set();
+  [...state.rows].reverse().forEach(r=>{ if(!r.lot) return; const L=String(r.lot).toUpperCase(); if(seen.has(L)) return; if(n&&!L.includes(n)) return; seen.add(L); out.push({lot:r.lot,same:!!(h.hin&&normHin(r.hin)===normHin(h.hin)),hin:r.hin}); });
+  return out.sort((a,b)=>(b.same?1:0)-(a.same?1:0)).slice(0,12); }
+function haiSugg(inp,all){ if(VIEW) return; const box=inp.closest(".hai"), h=state.hai[+box.dataset.h], sg=inp.parentNode.querySelector(".sugg"), k=inp.dataset.hk;
+  box.querySelectorAll(".sugg").forEach(x=>{ if(x!==sg){ x.hidden=true; x.innerHTML=""; } });
+  if(k==="hin"){ const L=haiHinList(all?"":inp.value); if(!L.length){ sg.hidden=true; sg.innerHTML=""; return; }
+    sg.innerHTML=`<div class="hd">品番の候補 <span style="font-weight:normal">Pilih nomor</span></div>`+L.map((m,x)=>`<button type="button" data-hp="${esc(m.hin)}" data-hn="${esc(m.name)}"><b>${esc(m.hin)}</b>　${esc(m.name)}${m.today?'<span class="tg">今日のショット</span>':""}</button>`).join(""); sg.hidden=false; }
+  else if(k==="lot"){ const L=haiLotList(h,all?"":inp.value); if(!L.length){ sg.hidden=true; sg.innerHTML=""; return; }
+    sg.innerHTML=`<div class="hd">ロットの候補（今日のショット）</div>`+L.map(m=>`<button type="button" data-lp="${esc(m.lot)}"><b>${esc(m.lot)}</b>　<span class="small">${esc(m.hin||"")}</span>${m.same?'<span class="tg">同じ品番</span>':""}</button>`).join(""); sg.hidden=false; } }
+$("haiList").addEventListener("focusin",e=>{ if(e.target.matches('[data-hk="hin"],[data-hk="lot"]')) haiSugg(e.target,true); });
+$("haiList").addEventListener("input",e=>{ if(e.target.matches('[data-hk="hin"],[data-hk="lot"]')) haiSugg(e.target); });
+$("haiList").addEventListener("focusout",e=>{ if(e.target.matches('[data-hk="hin"],[data-hk="lot"]')){ const sg=e.target.parentNode.querySelector(".sugg"); setTimeout(()=>{ sg.hidden=true; sg.innerHTML=""; },200); } });
+$("haiList").addEventListener("mousedown",e=>{ if(e.target.closest(".sugg")) e.preventDefault(); });
+$("haiList").addEventListener("click",e=>{ const hp=e.target.closest("[data-hp]"), lp=e.target.closest("[data-lp]"); if(!hp&&!lp) return; e.stopPropagation(); const box=e.target.closest(".hai"), h=state.hai[+box.dataset.h];
+  if(hp){ h.hin=hp.dataset.hp; h.name=hp.dataset.hn||haiName(h.hin); const mine=state.rows.filter(x=>x.hin&&normHin(x.hin)===normHin(h.hin)&&x.lot); if(mine.length&&!mine.some(x=>x.lot===h.lot)) h.lot=mine[mine.length-1].lot; }   // ロットは、その品番のショットのロットにする
+  else h.lot=lp.dataset.lp;
+  touchHai(h); renderHai(); toast(hp?`品番 ${h.hin}${h.lot?"・ロット "+h.lot:""}`:`ロット ${h.lot}`); },true);
 $("haiList").addEventListener("change",e=>{ if(VIEW) return; const box=e.target.closest(".hai"); if(!box) return; const h=state.hai[+box.dataset.h];
   if(e.target.tagName==="SELECT"){ h.person=e.target.value; touchHai(h); } haiBoxUpd(box,h); });
 $("haiList").addEventListener("click",async e=>{ if(VIEW) return; const box=e.target.closest(".hai"); if(!box) return; const h=state.hai[+box.dataset.h];
