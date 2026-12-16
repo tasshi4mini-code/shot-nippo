@@ -567,8 +567,10 @@ function mFind(hin){ const n=normHin(hin); if(!n) return null; let m=MIDX.find(x
     const k2=k.replace(/0+$/,""); if(k2.length>=6){ c=MIDX.filter(x=>x.k.replace(/0+$/,"")===k2); if(c.length===1) return c[0]; } }
   return null; }
 function suggest(q){ const n=normHin(q); if(n.length<2) return [];
-  const pre=[], mid=[]; MIDX.forEach(m=>{ const i=m.n.indexOf(n); if(i===0) pre.push(m); else if(i>0) mid.push(m); });
-  return pre.concat(mid).slice(0,12); }
+  // 頭の RD（RD0）は読まず、そのあとの数字から予測する（「2362」→ RD2362A-000・RD02362A-010）
+  const st=x=>x.replace(/^RD0*/,""), qs=st(n)||n;
+  const pre=[], pre2=[], mid=[]; MIDX.forEach(m=>{ const s=st(m.n), i=m.n.indexOf(n); if(i===0||s.startsWith(qs)) pre.push(m); else if(i>0&&/^[A-Z]+$/.test(m.n.slice(0,i))) pre2.push(m); else if(i>0||s.indexOf(qs)>0) mid.push(m); });
+  const byLen=(a,b)=>st(a.n).length-st(b.n).length||st(a.n).localeCompare(st(b.n)); return pre.sort(byLen).concat(pre2.sort(byLen),mid.sort(byLen)).slice(0,12); }
 
 // ---- 計算・判定 ----
 function num(v){ if(v===""||v==null) return null; const n=parseFloat(String(v).replace(/[，,]/g,".").replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))); return isNaN(n)?null:n; }
